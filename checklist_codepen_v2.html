@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist Trading Rubén</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#1a1a2e;color:#e0e0e0;padding:1rem}
+
+.tabs{display:flex;gap:8px;margin-bottom:1.25rem;padding:.5rem 0 0}
+.tab{flex:1;padding:10px 8px;border:1px solid #444;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;text-align:center;background:transparent;color:#aaa;transition:all 0.15s}
+.tab.active{background:#1e3a5f;color:#7ab3ef;border-color:#3a6fa8}
+
+.scenario{display:none;padding-bottom:1rem}
+.scenario.active{display:block}
+
+.prog-wrap{height:4px;background:#2a2a3e;border-radius:2px;margin-bottom:1.25rem;overflow:hidden}
+.prog-bar{height:100%;border-radius:2px;background:#2e7d52;transition:width 0.3s}
+
+.step{border:1px solid #333;border-radius:10px;padding:13px 15px;margin-bottom:8px;cursor:pointer;transition:all 0.15s;user-select:none;background:#16213e}
+.step.done{border-color:#2e7d52;background:#0d2e1a}
+.step.locked{opacity:0.35;pointer-events:none}
+.step-row{display:flex;align-items:flex-start;gap:11px}
+.chk{width:20px;height:20px;min-width:20px;border:1.5px solid #555;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;background:#1a1a2e;margin-top:1px;transition:all 0.15s;color:#2e7d52}
+.step.done .chk{background:#0d2e1a;border-color:#2e7d52}
+.step-title{font-size:13px;font-weight:500;color:#e0e0e0;margin-bottom:3px}
+.step-desc{font-size:12px;color:#aaa;line-height:1.55}
+.step.done .step-title{color:#4caf80}
+.step.done .step-desc{color:#3d9966}
+
+.veto{border-left:3px solid #c0392b;background:#2e1a1a;padding:9px 13px;margin-bottom:8px;font-size:12px;color:#e57373;border-radius:0 8px 8px 0;line-height:1.5}
+
+.badge{display:inline-block;font-size:10px;padding:2px 6px;border-radius:99px;margin-left:5px;font-weight:500;vertical-align:middle;background:#1e3a5f;color:#7ab3ef}
+
+.result{border-radius:10px;padding:13px 15px;margin-top:1rem;text-align:center;font-size:14px;font-weight:500;display:none}
+.result.go{background:#0d2e1a;color:#4caf80;border:1px solid #2e7d52}
+.result.warn{background:#2e2000;color:#ffb74d;border:1px solid #b36200}
+
+.reset{margin-top:8px;width:100%;padding:9px;border:1px solid #444;border-radius:8px;background:transparent;color:#aaa;font-size:13px;cursor:pointer}
+.reset:hover{background:#2a2a3e}
+
+.emo-wrap{border:1px solid #333;border-radius:10px;padding:13px 15px;margin-top:12px;background:#16213e}
+.emo-label{font-size:12px;color:#aaa;margin-bottom:10px}
+.emo-q{font-size:12px;color:#888;margin-top:8px;font-style:italic}
+.stars{display:flex;gap:5px;flex-wrap:wrap}
+.star{width:28px;height:28px;border:1px solid #444;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;cursor:pointer;color:#aaa;transition:all 0.15s}
+.star.low{background:#2e1a1a;color:#e57373;border-color:#c0392b}
+.star.mid{background:#2e2000;color:#ffb74d;border-color:#b36200}
+.star.high{background:#0d2e1a;color:#4caf80;border-color:#2e7d52}
+.emo-msg{font-size:12px;margin-top:8px;padding:8px 10px;border-radius:8px;display:none;line-height:1.5}
+.emo-msg.danger{display:block;background:#2e1a1a;color:#e57373}
+.emo-msg.warning{display:block;background:#2e2000;color:#ffb74d}
+.emo-msg.success{display:block;background:#0d2e1a;color:#4caf80}
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('e1')">Continuación estructura</div>
+  <div class="tab" onclick="switchTab('e2')">Mitigación liquidez externa</div>
+</div>
+
+<div id="e1" class="scenario active">
+  <div class="prog-wrap"><div class="prog-bar" id="p1" style="width:0%"></div></div>
+
+  <div class="step" id="e1-0" onclick="tog('e1',0)">
+    <div class="step-row"><div class="chk" id="k-e1-0"></div><div>
+      <div class="step-title">1. Fractal externo identificado <span class="badge">M30–H1</span></div>
+      <div class="step-desc">¿Cuál es el fractal de mayor temporalidad relevante? Marcar antes de buscar entradas en temporalidades menores. Es la referencia principal.</div>
+    </div></div>
+  </div>
+  <div class="veto">Veto: sin fractal externo claro no puedes evaluar los internos. Empieza siempre por la temporalidad mayor.</div>
+
+  <div class="step locked" id="e1-1" onclick="tog('e1',1)">
+    <div class="step-row"><div class="chk" id="k-e1-1"></div><div>
+      <div class="step-title">2. Evitar fractales internos <span class="badge">M5–M15</span></div>
+      <div class="step-desc">Ojo con operar fractales internos sin tener en cuenta el externo y temporalidades mayores.</div>
+    </div></div>
+  </div>
+  <div class="veto">Cuidado — entrar en un fractal interno sin confirmar el externo es tu patrón de pérdida más repetido.</div>
+
+  <div class="step locked" id="e1-2" onclick="tog('e1',2)">
+    <div class="step-row"><div class="chk" id="k-e1-2"></div><div>
+      <div class="step-title">3. Zona de atracción identificada</div>
+      <div class="step-desc">¿Hacia dónde se dirige el precio? FVG, OB, liquidez... ¿Está lejos de la zona o ya la alcanzó?</div>
+    </div></div>
+  </div>
+
+  <div class="step locked" id="e1-3" onclick="tog('e1',3)">
+    <div class="step-row"><div class="chk" id="k-e1-3"></div><div>
+      <div class="step-title">4. Precio dentro del FVG o zona de retroceso</div>
+      <div class="step-desc">Si ya pasó de largo, operación cancelada.</div>
+    </div></div>
+  </div>
+
+  <div class="step locked" id="e1-4" onclick="tog('e1',4)">
+    <div class="step-row"><div class="chk" id="k-e1-4"></div><div>
+      <div class="step-title">5. SL con zona estructural clara</div>
+      <div class="step-desc">Por encima o por debajo del fractal externo.</div>
+    </div></div>
+  </div>
+
+  <div class="step locked" id="e1-5" onclick="tog('e1',5)">
+    <div class="step-row"><div class="chk" id="k-e1-5"></div><div>
+      <div class="step-title">6. Recorrido al TP limpio y RR mínimo 2R</div>
+      <div class="step-desc">¿Hay niveles estructurales en contra? Si hay niveles bloqueando al precio reduce objetivo o cancela.</div>
+    </div></div>
+  </div>
+
+  <div class="emo-wrap">
+    <div class="emo-label">Estado emocional antes de entrar</div>
+    <div class="stars" id="s1"></div>
+    <div class="emo-q">¿Estoy operando el setup o estoy operando el aburrimiento, el miedo o la urgencia?</div>
+    <div class="emo-msg" id="em1"></div>
+  </div>
+  <div id="r1" class="result"></div>
+  <button class="reset" onclick="rst('e1')">Reiniciar checklist</button>
+</div>
+
+<div id="e2" class="scenario">
+  <div class="prog-wrap"><div class="prog-bar" id="p2" style="width:0%"></div></div>
+
+  <div class="step" id="e2-0" onclick="tog('e2',0)">
+    <div class="step-row"><div class="chk" id="k-e2-0"></div><div>
+      <div class="step-title">1. Nivel externo relevante confirmado</div>
+      <div class="step-desc">PDH, PDL, highs o lows relevantes. ¿Es la primera vez que lo visita o lleva varios toques? (menor probabilidad)</div>
+    </div></div>
+  </div>
+  <div class="veto">Veto: 3 o más toques al nivel = ha perdido fuerza. Busca otro nivel o espera.</div>
+
+  <div class="step locked" id="e2-1" onclick="tog('e2',1)">
+    <div class="step-row"><div class="chk" id="k-e2-1"></div><div>
+      <div class="step-title">2. Confirmación con rechazo de vela o cambio de estructura en micro</div>
+      <div class="step-desc">¿Vela de rechazo clara en M30 o H1? ¿O el precio ha roto estructura en M5 creando FVG? No entrar sin confirmación.</div>
+    </div></div>
+  </div>
+  <div class="veto">Veto: "el precio está cerca del nivel" no es confirmación. Si no lo ves claramente, no existe.</div>
+
+  <div class="step locked" id="e2-2" onclick="tog('e2',2)">
+    <div class="step-row"><div class="chk" id="k-e2-2"></div><div>
+      <div class="step-title">3. Sin liquidez externa pendiente</div>
+      <div class="step-desc">No hay un high o low por encima o por debajo de nuestro SL.</div>
+    </div></div>
+  </div>
+
+  <div class="step locked" id="e2-3" onclick="tog('e2',3)">
+    <div class="step-row"><div class="chk" id="k-e2-3"></div><div>
+      <div class="step-title">4. FVG identificado en M5–M15</div>
+      <div class="step-desc">Colocar entrada en FVG, en el 50% rechazo vela o ruptura de high o low de la siguiente vela.</div>
+    </div></div>
+  </div>
+
+  <div class="step locked" id="e2-4" onclick="tog('e2',4)">
+    <div class="step-row"><div class="chk" id="k-e2-4"></div><div>
+      <div class="step-title">5. SL por encima/debajo del nivel externo</div>
+      <div class="step-desc">Con margen suficiente para no ser barrido por ruido del mercado.</div>
+    </div></div>
+  </div>
+
+  <div class="step locked" id="e2-5" onclick="tog('e2',5)">
+    <div class="step-row"><div class="chk" id="k-e2-5"></div><div>
+      <div class="step-title">6. Recorrido al TP limpio y RR mínimo 2R</div>
+      <div class="step-desc">¿Hay liquidez clara hacia donde va el precio? ¿El camino está despejado de niveles importantes?</div>
+    </div></div>
+  </div>
+
+  <div class="emo-wrap">
+    <div class="emo-label">Estado emocional antes de entrar</div>
+    <div class="stars" id="s2"></div>
+    <div class="emo-q">¿Estoy operando el setup o estoy operando el aburrimiento, el miedo o la urgencia?</div>
+    <div class="emo-msg" id="em2"></div>
+  </div>
+  <div id="r2" class="result"></div>
+  <button class="reset" onclick="rst('e2')">Reiniciar checklist</button>
+</div>
+
+<script>
+const S={
+  e1:{n:6,p:'p1',r:'r1',em:'em1',st:'s1',ck:new Set(),emo:0},
+  e2:{n:6,p:'p2',r:'r2',em:'em2',st:'s2',ck:new Set(),emo:0}
+};
+function buildStars(){['e1','e2'].forEach(sc=>{const el=document.getElementById(S[sc].st);for(let i=1;i<=10;i++){const d=document.createElement('div');d.className='star';d.textContent=i;d.onclick=()=>setEmo(sc,i);el.appendChild(d);}});}
+function setEmo(sc,v){S[sc].emo=v;const el=document.getElementById(S[sc].st);el.querySelectorAll('.star').forEach((s,i)=>{s.className='star';if(i<v)s.classList.add(v<=4?'low':v<=6?'mid':'high');});const m=document.getElementById(S[sc].em);if(v<=4){m.className='emo-msg danger';m.textContent='Estado bajo — reduce tamaño de posición o no operes hoy.';}else if(v<=6){m.className='emo-msg warning';m.textContent='Estado medio — opera con precaución y respeta la checklist al 100%.';}else{m.className='emo-msg success';m.textContent='Buen estado mental — adelante si el setup cumple todos los pasos.';}upd(sc);}
+function tog(sc,i){const c=S[sc];const el=document.getElementById(sc+'-'+i);if(el.classList.contains('locked'))return;const k=document.getElementById('k-'+sc+'-'+i);if(c.ck.has(i)){c.ck.delete(i);el.classList.remove('done');k.textContent='';for(let j=i+1;j<c.n;j++){document.getElementById(sc+'-'+j).classList.add('locked');document.getElementById(sc+'-'+j).classList.remove('done');document.getElementById('k-'+sc+'-'+j).textContent='';c.ck.delete(j);}}else{c.ck.add(i);el.classList.add('done');k.textContent='✓';if(i+1<c.n)document.getElementById(sc+'-'+(i+1)).classList.remove('locked');}document.getElementById(c.p).style.width=(c.ck.size/c.n*100)+'%';upd(sc);}
+function upd(sc){const c=S[sc];const el=document.getElementById(c.r);if(c.ck.size===c.n&&c.emo>0){el.style.display='block';if(c.emo<=4){el.className='result warn';el.textContent='Setup válido pero estado mental bajo — reduce tamaño o espera.';}else{el.className='result go';el.textContent='✓ Setup válido — puedes ejecutar la entrada.';}}else{el.style.display='none';}}
+function rst(sc){const c=S[sc];c.ck.clear();c.emo=0;for(let i=0;i<c.n;i++){const el=document.getElementById(sc+'-'+i);el.classList.remove('done','locked');if(i>0)el.classList.add('locked');document.getElementById('k-'+sc+'-'+i).textContent='';}document.getElementById(c.p).style.width='0%';document.getElementById(c.r).style.display='none';const m=document.getElementById(c.em);m.className='emo-msg';document.getElementById(c.st).querySelectorAll('.star').forEach(s=>s.className='star');}
+function switchTab(sc){document.querySelectorAll('.scenario').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.getElementById(sc).classList.add('active');document.querySelectorAll('.tab')[sc==='e1'?0:1].classList.add('active');}
+buildStars();
+</script>
+</body>
+</html>
